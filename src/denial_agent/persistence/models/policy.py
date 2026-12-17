@@ -100,8 +100,9 @@ class PolicyDocument(Base):
     __table_args__ = (
         enum_check("document_format", DocumentFormat),
         CheckConstraint("size_bytes > 0", name="size_positive"),
-        CheckConstraint("file_path NOT LIKE '/%' AND file_path NOT LIKE '%..%'",
-                        name="relative_path_only"),
+        CheckConstraint(
+            "file_path NOT LIKE '/%' AND file_path NOT LIKE '%..%'", name="relative_path_only"
+        ),
         {"schema": POLICY},
     )
 
@@ -126,8 +127,10 @@ class DocumentIngestionRecord(Base):
 
     id: Mapped[uuid.UUID] = uuid_pk()
     policy_document_id: Mapped[uuid.UUID] = mapped_column(
-        UUIDType, ForeignKey(f"{POLICY}.policy_documents.id", ondelete="CASCADE"),
-        nullable=False, index=True,
+        UUIDType,
+        ForeignKey(f"{POLICY}.policy_documents.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     status: Mapped[str] = mapped_column(Text, nullable=False)
     pipeline_version: Mapped[str | None] = mapped_column(Text)

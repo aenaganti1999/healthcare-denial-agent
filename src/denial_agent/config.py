@@ -230,7 +230,7 @@ class Settings(BaseSettings):
         if "*" in self.api.cors_origins:
             problems.append("api.cors_origins must not contain '*' in production")
         for role in ("admin", "app"):
-            _, password = self.database.credentials(role)  # type: ignore[arg-type]
+            _, password = self.database.credentials(role)
             value = password.get_secret_value() if password else ""
             if not value or any(marker in value for marker in _DEV_SECRET_MARKERS):
                 problems.append(f"database.{role}_password must be set to a non-placeholder value")

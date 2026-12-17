@@ -76,8 +76,11 @@ TENANT_USERS: Final = (
     ("auditor", "Compliance Auditor", (RoleName.AUDITOR,)),
     ("evaluator", "Evaluation Engineer", (RoleName.EVAL_RUNNER,)),
 )
-PLATFORM_ADMIN: Final = ("admin", "Platform Administrator",
-                         (RoleName.PLATFORM_ADMIN, RoleName.INGEST_ADMIN))
+PLATFORM_ADMIN: Final = (
+    "admin",
+    "Platform Administrator",
+    (RoleName.PLATFORM_ADMIN, RoleName.INGEST_ADMIN),
+)
 
 
 # --------------------------------------------------------------------------- payers & plans
@@ -94,22 +97,68 @@ class PayerSpec:
 
 
 PAYERS: Final = (
-    PayerSpec("PYR-NRH", "NRH", "Northridge Health Plan (SYNTHETIC)", PayerType.COMMERCIAL,
-              90, 180, 180, (("NRH-PPO-GOLD", "Northridge Gold PPO", PlanType.PPO),
-                             ("NRH-HMO-SILVER", "Northridge Silver HMO", PlanType.HMO))),
-    PayerSpec("PYR-LKM", "LKM", "Lakemont Mutual Insurance (SYNTHETIC)", PayerType.COMMERCIAL,
-              180, 365, 180, (("LKM-PPO-PLUS", "Lakemont PPO Plus", PlanType.PPO),
-                              ("LKM-EPO-CORE", "Lakemont Core EPO", PlanType.EPO))),
-    PayerSpec("PYR-EVG", "EVG", "Evergreen Senior Advantage (SYNTHETIC)",
-              PayerType.MEDICARE_ADVANTAGE, 365, 365, 120,
-              (("EVG-MA-HMO", "Evergreen Advantage HMO", PlanType.HMO),
-               ("EVG-MA-PPO", "Evergreen Advantage PPO", PlanType.PPO))),
-    PayerSpec("PYR-PNC", "PNC", "Pinecrest Community Medicaid (SYNTHETIC)",
-              PayerType.MEDICAID_MANAGED, 120, 180, 90,
-              (("PNC-MCD-STD", "Pinecrest Medicaid Standard", PlanType.HMO),)),
-    PayerSpec("PYR-TDW", "TDW", "Tidewater Alliance Health (SYNTHETIC)", PayerType.COMMERCIAL,
-              90, 120, 180, (("TDW-POS-SELECT", "Tidewater Select POS", PlanType.POS),
-                             ("TDW-PPO-OPEN", "Tidewater Open PPO", PlanType.PPO))),
+    PayerSpec(
+        "PYR-NRH",
+        "NRH",
+        "Northridge Health Plan (SYNTHETIC)",
+        PayerType.COMMERCIAL,
+        90,
+        180,
+        180,
+        (
+            ("NRH-PPO-GOLD", "Northridge Gold PPO", PlanType.PPO),
+            ("NRH-HMO-SILVER", "Northridge Silver HMO", PlanType.HMO),
+        ),
+    ),
+    PayerSpec(
+        "PYR-LKM",
+        "LKM",
+        "Lakemont Mutual Insurance (SYNTHETIC)",
+        PayerType.COMMERCIAL,
+        180,
+        365,
+        180,
+        (
+            ("LKM-PPO-PLUS", "Lakemont PPO Plus", PlanType.PPO),
+            ("LKM-EPO-CORE", "Lakemont Core EPO", PlanType.EPO),
+        ),
+    ),
+    PayerSpec(
+        "PYR-EVG",
+        "EVG",
+        "Evergreen Senior Advantage (SYNTHETIC)",
+        PayerType.MEDICARE_ADVANTAGE,
+        365,
+        365,
+        120,
+        (
+            ("EVG-MA-HMO", "Evergreen Advantage HMO", PlanType.HMO),
+            ("EVG-MA-PPO", "Evergreen Advantage PPO", PlanType.PPO),
+        ),
+    ),
+    PayerSpec(
+        "PYR-PNC",
+        "PNC",
+        "Pinecrest Community Medicaid (SYNTHETIC)",
+        PayerType.MEDICAID_MANAGED,
+        120,
+        180,
+        90,
+        (("PNC-MCD-STD", "Pinecrest Medicaid Standard", PlanType.HMO),),
+    ),
+    PayerSpec(
+        "PYR-TDW",
+        "TDW",
+        "Tidewater Alliance Health (SYNTHETIC)",
+        PayerType.COMMERCIAL,
+        90,
+        120,
+        180,
+        (
+            ("TDW-POS-SELECT", "Tidewater Select POS", PlanType.POS),
+            ("TDW-PPO-OPEN", "Tidewater Open PPO", PlanType.PPO),
+        ),
+    ),
 )
 PAYERS_BY_CODE: Final = {p.code: p for p in PAYERS}
 
@@ -178,24 +227,168 @@ class ProcedureSpec:
 
 
 PROCEDURES: Final = (
-    ProcedureSpec("99213", CodeSystem.CPT, "Office visit, established patient, low complexity (synthetic descriptor)", Decimal("120"), "family_medicine", ("I10", "E11.9", "M54.50", "R51.9", "K21.9", "F41.1", "M25.561"), ancillary=True),
-    ProcedureSpec("99214", CodeSystem.CPT, "Office visit, established patient, moderate complexity (synthetic descriptor)", Decimal("180"), "family_medicine", ("I10", "E11.9", "I50.9", "M17.11", "G47.33", "F32.9"), ancillary=True),
-    ProcedureSpec("80053", CodeSystem.CPT, "Comprehensive metabolic laboratory panel (synthetic descriptor)", Decimal("45"), "laboratory", ("E11.9", "I10", "N18.3"), ancillary=True),
-    ProcedureSpec("85025", CodeSystem.CPT, "Complete blood count with differential (synthetic descriptor)", Decimal("28"), "laboratory", ("D64.9", "R53.83", "I10"), ancillary=True),
-    ProcedureSpec("70553", CodeSystem.CPT, "MRI brain without and with contrast (synthetic descriptor)", Decimal("1450"), "radiology", ("G40.909", "G35", "C71.9", "R51.9", "R42"), covered_indications=("G40.909", "G35", "C71.9"), required_docs=("physician_order",)),
-    ProcedureSpec("72148", CodeSystem.CPT, "MRI lumbar spine without contrast (synthetic descriptor)", Decimal("1100"), "radiology", ("M54.16", "M51.26", "M48.061", "M54.50"), covered_indications=("M54.16", "M51.26", "M48.061"), required_docs=("physician_order",)),
-    ProcedureSpec("73721", CodeSystem.CPT, "MRI lower extremity joint without contrast (synthetic descriptor)", Decimal("950"), "radiology", ("S83.241A", "M17.11", "M25.561"), covered_indications=("S83.241A", "M17.11")),
-    ProcedureSpec("29881", CodeSystem.CPT, "Knee arthroscopy with meniscectomy (synthetic descriptor)", Decimal("4200"), "orthopedics", ("S83.241A",), required_docs=("operative_report",)),
-    ProcedureSpec("27447", CodeSystem.CPT, "Total knee arthroplasty (synthetic descriptor)", Decimal("18500"), "orthopedics", ("M17.11", "M17.12", "M25.561"), covered_indications=("M17.11", "M17.12"), required_docs=("operative_report", "imaging_report", "conservative_therapy_notes")),
-    ProcedureSpec("43239", CodeSystem.CPT, "Upper GI endoscopy with biopsy (synthetic descriptor)", Decimal("1350"), "gastroenterology", ("K21.9", "R13.10", "K25.9"), required_docs=("pathology_report",)),
-    ProcedureSpec("45378", CodeSystem.CPT, "Diagnostic colonoscopy (synthetic descriptor)", Decimal("1600"), "gastroenterology", ("K92.1", "R19.5", "K57.30")),
-    ProcedureSpec("93306", CodeSystem.CPT, "Transthoracic echocardiography, complete (synthetic descriptor)", Decimal("1200"), "cardiology", ("I50.9", "I35.0", "R01.1", "R06.02"), covered_indications=("I50.9", "I35.0", "R01.1")),
-    ProcedureSpec("97110", CodeSystem.CPT, "Therapeutic exercise, each 15 minutes (synthetic descriptor)", Decimal("55"), "physical_therapy", ("M54.50", "M25.561", "M17.11"), max_units=4, ancillary=True),
-    ProcedureSpec("90837", CodeSystem.CPT, "Psychotherapy, 60 minutes (synthetic descriptor)", Decimal("210"), "behavioral_health", ("F32.9", "F41.1", "F43.10")),
-    ProcedureSpec("E0601", CodeSystem.HCPCS, "Continuous positive airway pressure device", Decimal("1900"), "durable_medical_equipment", ("G47.33",), covered_indications=("G47.33",), required_docs=("sleep_study_report",)),
-    ProcedureSpec("L3000", CodeSystem.HCPCS, "Foot insert, removable, molded to patient model", Decimal("420"), "durable_medical_equipment", ("M72.2", "M21.41")),
-    ProcedureSpec("15780", CodeSystem.CPT, "Dermabrasion, total face (synthetic descriptor)", Decimal("2600"), "dermatology", ("L90.5", "L70.0")),
-    ProcedureSpec("0232T", CodeSystem.CPT, "Platelet-rich plasma injection (synthetic descriptor)", Decimal("1100"), "orthopedics", ("M77.10", "M17.11")),
+    ProcedureSpec(
+        "99213",
+        CodeSystem.CPT,
+        "Office visit, established patient, low complexity (synthetic descriptor)",
+        Decimal("120"),
+        "family_medicine",
+        ("I10", "E11.9", "M54.50", "R51.9", "K21.9", "F41.1", "M25.561"),
+        ancillary=True,
+    ),
+    ProcedureSpec(
+        "99214",
+        CodeSystem.CPT,
+        "Office visit, established patient, moderate complexity (synthetic descriptor)",
+        Decimal("180"),
+        "family_medicine",
+        ("I10", "E11.9", "I50.9", "M17.11", "G47.33", "F32.9"),
+        ancillary=True,
+    ),
+    ProcedureSpec(
+        "80053",
+        CodeSystem.CPT,
+        "Comprehensive metabolic laboratory panel (synthetic descriptor)",
+        Decimal("45"),
+        "laboratory",
+        ("E11.9", "I10", "N18.3"),
+        ancillary=True,
+    ),
+    ProcedureSpec(
+        "85025",
+        CodeSystem.CPT,
+        "Complete blood count with differential (synthetic descriptor)",
+        Decimal("28"),
+        "laboratory",
+        ("D64.9", "R53.83", "I10"),
+        ancillary=True,
+    ),
+    ProcedureSpec(
+        "70553",
+        CodeSystem.CPT,
+        "MRI brain without and with contrast (synthetic descriptor)",
+        Decimal("1450"),
+        "radiology",
+        ("G40.909", "G35", "C71.9", "R51.9", "R42"),
+        covered_indications=("G40.909", "G35", "C71.9"),
+        required_docs=("physician_order",),
+    ),
+    ProcedureSpec(
+        "72148",
+        CodeSystem.CPT,
+        "MRI lumbar spine without contrast (synthetic descriptor)",
+        Decimal("1100"),
+        "radiology",
+        ("M54.16", "M51.26", "M48.061", "M54.50"),
+        covered_indications=("M54.16", "M51.26", "M48.061"),
+        required_docs=("physician_order",),
+    ),
+    ProcedureSpec(
+        "73721",
+        CodeSystem.CPT,
+        "MRI lower extremity joint without contrast (synthetic descriptor)",
+        Decimal("950"),
+        "radiology",
+        ("S83.241A", "M17.11", "M25.561"),
+        covered_indications=("S83.241A", "M17.11"),
+    ),
+    ProcedureSpec(
+        "29881",
+        CodeSystem.CPT,
+        "Knee arthroscopy with meniscectomy (synthetic descriptor)",
+        Decimal("4200"),
+        "orthopedics",
+        ("S83.241A",),
+        required_docs=("operative_report",),
+    ),
+    ProcedureSpec(
+        "27447",
+        CodeSystem.CPT,
+        "Total knee arthroplasty (synthetic descriptor)",
+        Decimal("18500"),
+        "orthopedics",
+        ("M17.11", "M17.12", "M25.561"),
+        covered_indications=("M17.11", "M17.12"),
+        required_docs=("operative_report", "imaging_report", "conservative_therapy_notes"),
+    ),
+    ProcedureSpec(
+        "43239",
+        CodeSystem.CPT,
+        "Upper GI endoscopy with biopsy (synthetic descriptor)",
+        Decimal("1350"),
+        "gastroenterology",
+        ("K21.9", "R13.10", "K25.9"),
+        required_docs=("pathology_report",),
+    ),
+    ProcedureSpec(
+        "45378",
+        CodeSystem.CPT,
+        "Diagnostic colonoscopy (synthetic descriptor)",
+        Decimal("1600"),
+        "gastroenterology",
+        ("K92.1", "R19.5", "K57.30"),
+    ),
+    ProcedureSpec(
+        "93306",
+        CodeSystem.CPT,
+        "Transthoracic echocardiography, complete (synthetic descriptor)",
+        Decimal("1200"),
+        "cardiology",
+        ("I50.9", "I35.0", "R01.1", "R06.02"),
+        covered_indications=("I50.9", "I35.0", "R01.1"),
+    ),
+    ProcedureSpec(
+        "97110",
+        CodeSystem.CPT,
+        "Therapeutic exercise, each 15 minutes (synthetic descriptor)",
+        Decimal("55"),
+        "physical_therapy",
+        ("M54.50", "M25.561", "M17.11"),
+        max_units=4,
+        ancillary=True,
+    ),
+    ProcedureSpec(
+        "90837",
+        CodeSystem.CPT,
+        "Psychotherapy, 60 minutes (synthetic descriptor)",
+        Decimal("210"),
+        "behavioral_health",
+        ("F32.9", "F41.1", "F43.10"),
+    ),
+    ProcedureSpec(
+        "E0601",
+        CodeSystem.HCPCS,
+        "Continuous positive airway pressure device",
+        Decimal("1900"),
+        "durable_medical_equipment",
+        ("G47.33",),
+        covered_indications=("G47.33",),
+        required_docs=("sleep_study_report",),
+    ),
+    ProcedureSpec(
+        "L3000",
+        CodeSystem.HCPCS,
+        "Foot insert, removable, molded to patient model",
+        Decimal("420"),
+        "durable_medical_equipment",
+        ("M72.2", "M21.41"),
+    ),
+    ProcedureSpec(
+        "15780",
+        CodeSystem.CPT,
+        "Dermabrasion, total face (synthetic descriptor)",
+        Decimal("2600"),
+        "dermatology",
+        ("L90.5", "L70.0"),
+    ),
+    ProcedureSpec(
+        "0232T",
+        CodeSystem.CPT,
+        "Platelet-rich plasma injection (synthetic descriptor)",
+        Decimal("1100"),
+        "orthopedics",
+        ("M77.10", "M17.11"),
+    ),
 )
 PROCEDURES_BY_CODE: Final = {p.code: p for p in PROCEDURES}
 
@@ -225,20 +418,28 @@ AUTH_RULES: Final[dict[str, tuple[RuleVersion, ...]]] = {
         RuleVersion("v2", date(2025, 7, 1), None, _BASE_AUTH | {"93306"}),
     ),
     "PYR-LKM": (
-        RuleVersion("v1", date(2024, 1, 1), None,
-                    frozenset({"70553", "72148", "27447", "29881", "43239", "E0601"})),
+        RuleVersion(
+            "v1",
+            date(2024, 1, 1),
+            None,
+            frozenset({"70553", "72148", "27447", "29881", "43239", "E0601"}),
+        ),
     ),
     "PYR-EVG": (
-        RuleVersion("v1", date(2024, 1, 1), date(2025, 1, 1),
-                    frozenset({"27447", "E0601", "70553"})),
-        RuleVersion("v2", date(2025, 1, 1), date(2026, 1, 1),
-                    frozenset({"27447", "E0601", "70553", "72148"})),
-        RuleVersion("v3", date(2026, 1, 1), None,
-                    frozenset({"27447", "E0601", "70553", "72148", "73721"})),
+        RuleVersion(
+            "v1", date(2024, 1, 1), date(2025, 1, 1), frozenset({"27447", "E0601", "70553"})
+        ),
+        RuleVersion(
+            "v2",
+            date(2025, 1, 1),
+            date(2026, 1, 1),
+            frozenset({"27447", "E0601", "70553", "72148"}),
+        ),
+        RuleVersion(
+            "v3", date(2026, 1, 1), None, frozenset({"27447", "E0601", "70553", "72148", "73721"})
+        ),
     ),
-    "PYR-PNC": (
-        RuleVersion("v1", date(2024, 1, 1), None, _BASE_AUTH | {"93306", "45378"}),
-    ),
+    "PYR-PNC": (RuleVersion("v1", date(2024, 1, 1), None, _BASE_AUTH | {"93306", "45378"}),),
     "PYR-TDW": (RuleVersion("v1", date(2024, 1, 1), None, _BASE_AUTH),),
 }
 
@@ -256,15 +457,28 @@ EXCLUSION_RULES: Final[dict[str, tuple[RuleVersion, ...]]] = {
 
 _BASE_INDICATIONS = {p.code: p.covered_indications for p in PROCEDURES if p.covered_indications}
 MEDICAL_NECESSITY_RULES: Final[dict[str, tuple[RuleVersion, ...]]] = {
-    code: (RuleVersion("v1", date(2024, 1, 1), None, frozenset(_BASE_INDICATIONS),
-                       dict(_BASE_INDICATIONS)),)
+    code: (
+        RuleVersion(
+            "v1", date(2024, 1, 1), None, frozenset(_BASE_INDICATIONS), dict(_BASE_INDICATIONS)
+        ),
+    )
     for code in ("PYR-NRH", "PYR-EVG", "PYR-PNC", "PYR-TDW")
 }
 MEDICAL_NECESSITY_RULES["PYR-LKM"] = (
-    RuleVersion("v1", date(2024, 1, 1), date(2025, 10, 1), frozenset(_BASE_INDICATIONS),
-                dict(_BASE_INDICATIONS)),
-    RuleVersion("v2", date(2025, 10, 1), None, frozenset(_BASE_INDICATIONS),
-                {**_BASE_INDICATIONS, "93306": (*_BASE_INDICATIONS["93306"], "R06.02")}),
+    RuleVersion(
+        "v1",
+        date(2024, 1, 1),
+        date(2025, 10, 1),
+        frozenset(_BASE_INDICATIONS),
+        dict(_BASE_INDICATIONS),
+    ),
+    RuleVersion(
+        "v2",
+        date(2025, 10, 1),
+        None,
+        frozenset(_BASE_INDICATIONS),
+        {**_BASE_INDICATIONS, "93306": (*_BASE_INDICATIONS["93306"], "R06.02")},
+    ),
 )
 
 
@@ -332,8 +546,10 @@ def policy_versions(payer_code: str, topic: PolicyTopic) -> tuple[RuleVersion, .
         return MEDICAL_NECESSITY_RULES[payer_code]
     if topic is PolicyTopic.DOCUMENTATION and payer_code == "PYR-NRH":
         # Documentation policy re-issued with clarified wording (same requirements).
-        return (RuleVersion("v1", date(2024, 1, 1), date(2025, 4, 1), frozenset()),
-                RuleVersion("v2", date(2025, 4, 1), None, frozenset()))
+        return (
+            RuleVersion("v1", date(2024, 1, 1), date(2025, 4, 1), frozenset()),
+            RuleVersion("v2", date(2025, 4, 1), None, frozenset()),
+        )
     return (RuleVersion("v1", POLICY_EPOCH, None, frozenset()),)
 
 
@@ -354,23 +570,32 @@ class PlantedConflict:
 
 PLANTED_CONFLICTS: Final = (
     PlantedConflict(
-        "CONFLICT-TDW-73721-AUTH", "PYR-TDW", PolicyTopic.PRIOR_AUTHORIZATION,
-        PolicyTopic.MEDICAL_NECESSITY, ("73721",),
+        "CONFLICT-TDW-73721-AUTH",
+        "PYR-TDW",
+        PolicyTopic.PRIOR_AUTHORIZATION,
+        PolicyTopic.MEDICAL_NECESSITY,
+        ("73721",),
         "Prior authorization is not required for service code 73721 when the study is ordered "
         "by an in-network orthopedic specialist.",
         "Prior authorization policy lists 73721 as requiring authorization; the medical "
         "necessity policy states authorization is not required for 73721.",
     ),
     PlantedConflict(
-        "CONFLICT-LKM-29881-OPNOTE", "PYR-LKM", PolicyTopic.DOCUMENTATION,
-        PolicyTopic.BILLING_CODING, ("29881",),
+        "CONFLICT-LKM-29881-OPNOTE",
+        "PYR-LKM",
+        PolicyTopic.DOCUMENTATION,
+        PolicyTopic.BILLING_CODING,
+        ("29881",),
         "Operative reports for service code 29881 should not be attached to the initial claim; "
         "they are requested only during post-payment review.",
         "Documentation policy requires an operative report with the claim for 29881; the "
         "billing and coding guideline says not to attach it.",
     ),
     PlantedConflict(
-        "CONFLICT-NRH-TF-WINDOW", "PYR-NRH", PolicyTopic.TIMELY_FILING, PolicyTopic.APPEALS,
+        "CONFLICT-NRH-TF-WINDOW",
+        "PYR-NRH",
+        PolicyTopic.TIMELY_FILING,
+        PolicyTopic.APPEALS,
         (),
         "Original claims must be received within 120 days of the date of service.",
         "Timely filing policy sets a 90-day limit; the appeals policy repeats a stale 120-day "
@@ -399,14 +624,22 @@ CARC_CODES: Final = {
 RARC_CODES: Final = {
     "M127": ("Patient medical record for this service is missing.", RarcType.SUPPLEMENTAL),
     "N30": ("The patient is not eligible for this service.", RarcType.SUPPLEMENTAL),
-    "N54": ("Claim information does not match the authorized or pre-certified services.",
-            RarcType.SUPPLEMENTAL),
-    "N115": ("The decision was based on a payer coverage determination; consult the policy.",
-             RarcType.ALERT),
-    "N130": ("Consult the plan benefit documents for restrictions on this service.",
-             RarcType.ALERT),
-    "MA04": ("Secondary payment requires the identity of, and payment from, the primary payer.",
-             RarcType.SUPPLEMENTAL),
+    "N54": (
+        "Claim information does not match the authorized or pre-certified services.",
+        RarcType.SUPPLEMENTAL,
+    ),
+    "N115": (
+        "The decision was based on a payer coverage determination; consult the policy.",
+        RarcType.ALERT,
+    ),
+    "N130": (
+        "Consult the plan benefit documents for restrictions on this service.",
+        RarcType.ALERT,
+    ),
+    "MA04": (
+        "Secondary payment requires the identity of, and payment from, the primary payer.",
+        RarcType.SUPPLEMENTAL,
+    ),
     "N706": ("Documentation is missing.", RarcType.SUPPLEMENTAL),
 }
 
@@ -461,50 +694,137 @@ class ScenarioSpec:
 
 
 SCENARIOS: Final = {
-    S.MISSING_PRIOR_AUTH: ScenarioSpec(S.MISSING_PRIOR_AUTH, 1.3, (C.PRIOR_AUTH_MISSING,),
-        ((GroupCode.CO, "197", None),), True, (PolicyTopic.PRIOR_AUTHORIZATION,),
-        ("request_retroactive_authorization_or_appeal",)),
-    S.INVALID_AUTH_NUMBER: ScenarioSpec(S.INVALID_AUTH_NUMBER, 1.0, (C.PRIOR_AUTH_INVALID_NUMBER,),
-        ((GroupCode.CO, "15", None),), True, (PolicyTopic.PRIOR_AUTHORIZATION,),
-        ("correct_authorization_number_and_resubmit",)),
-    S.EXPIRED_AUTH: ScenarioSpec(S.EXPIRED_AUTH, 0.9, (C.PRIOR_AUTH_EXPIRED,),
-        ((GroupCode.CO, "15", None), (GroupCode.CO, "62", None)), True,
-        (PolicyTopic.PRIOR_AUTHORIZATION,), ("request_authorization_extension_or_new_authorization",)),
-    S.AUTH_SERVICE_MISMATCH: ScenarioSpec(S.AUTH_SERVICE_MISMATCH, 0.9, (C.PRIOR_AUTH_SERVICE_MISMATCH,),
-        ((GroupCode.CO, "15", "N54"), (GroupCode.CO, "62", "N54")), True,
-        (PolicyTopic.PRIOR_AUTHORIZATION,), ("request_authorization_update_for_billed_service",)),
-    S.INACTIVE_ELIGIBILITY: ScenarioSpec(S.INACTIVE_ELIGIBILITY, 1.0, (C.ELIGIBILITY_INACTIVE,),
-        ((GroupCode.CO, "177", None), (GroupCode.CO, "177", "N30")), False,
-        (PolicyTopic.ELIGIBILITY,), ("verify_eligibility_and_bill_active_coverage_or_patient",)),
-    S.EXPIRED_COVERAGE: ScenarioSpec(S.EXPIRED_COVERAGE, 1.0, (C.COVERAGE_EXPIRED,),
-        ((GroupCode.CO, "27", None),), False, (PolicyTopic.ELIGIBILITY,),
-        ("identify_current_coverage_and_rebill",)),
-    S.DUPLICATE_SUBMISSION: ScenarioSpec(S.DUPLICATE_SUBMISSION, 1.0, (C.DUPLICATE_SUBMISSION,),
-        ((GroupCode.OA, "18", None),), False, (PolicyTopic.DUPLICATE_CLAIMS,),
-        ("no_resubmission_needed_original_claim_adjudicated",)),
-    S.MISSING_DOCUMENTATION: ScenarioSpec(S.MISSING_DOCUMENTATION, 1.1, (C.MISSING_DOCUMENTATION,),
+    S.MISSING_PRIOR_AUTH: ScenarioSpec(
+        S.MISSING_PRIOR_AUTH,
+        1.3,
+        (C.PRIOR_AUTH_MISSING,),
+        ((GroupCode.CO, "197", None),),
+        True,
+        (PolicyTopic.PRIOR_AUTHORIZATION,),
+        ("request_retroactive_authorization_or_appeal",),
+    ),
+    S.INVALID_AUTH_NUMBER: ScenarioSpec(
+        S.INVALID_AUTH_NUMBER,
+        1.0,
+        (C.PRIOR_AUTH_INVALID_NUMBER,),
+        ((GroupCode.CO, "15", None),),
+        True,
+        (PolicyTopic.PRIOR_AUTHORIZATION,),
+        ("correct_authorization_number_and_resubmit",),
+    ),
+    S.EXPIRED_AUTH: ScenarioSpec(
+        S.EXPIRED_AUTH,
+        0.9,
+        (C.PRIOR_AUTH_EXPIRED,),
+        ((GroupCode.CO, "15", None), (GroupCode.CO, "62", None)),
+        True,
+        (PolicyTopic.PRIOR_AUTHORIZATION,),
+        ("request_authorization_extension_or_new_authorization",),
+    ),
+    S.AUTH_SERVICE_MISMATCH: ScenarioSpec(
+        S.AUTH_SERVICE_MISMATCH,
+        0.9,
+        (C.PRIOR_AUTH_SERVICE_MISMATCH,),
+        ((GroupCode.CO, "15", "N54"), (GroupCode.CO, "62", "N54")),
+        True,
+        (PolicyTopic.PRIOR_AUTHORIZATION,),
+        ("request_authorization_update_for_billed_service",),
+    ),
+    S.INACTIVE_ELIGIBILITY: ScenarioSpec(
+        S.INACTIVE_ELIGIBILITY,
+        1.0,
+        (C.ELIGIBILITY_INACTIVE,),
+        ((GroupCode.CO, "177", None), (GroupCode.CO, "177", "N30")),
+        False,
+        (PolicyTopic.ELIGIBILITY,),
+        ("verify_eligibility_and_bill_active_coverage_or_patient",),
+    ),
+    S.EXPIRED_COVERAGE: ScenarioSpec(
+        S.EXPIRED_COVERAGE,
+        1.0,
+        (C.COVERAGE_EXPIRED,),
+        ((GroupCode.CO, "27", None),),
+        False,
+        (PolicyTopic.ELIGIBILITY,),
+        ("identify_current_coverage_and_rebill",),
+    ),
+    S.DUPLICATE_SUBMISSION: ScenarioSpec(
+        S.DUPLICATE_SUBMISSION,
+        1.0,
+        (C.DUPLICATE_SUBMISSION,),
+        ((GroupCode.OA, "18", None),),
+        False,
+        (PolicyTopic.DUPLICATE_CLAIMS,),
+        ("no_resubmission_needed_original_claim_adjudicated",),
+    ),
+    S.MISSING_DOCUMENTATION: ScenarioSpec(
+        S.MISSING_DOCUMENTATION,
+        1.1,
+        (C.MISSING_DOCUMENTATION,),
         ((GroupCode.CO, "252", "M127"), (GroupCode.CO, "16", "M127"), (GroupCode.CO, "252", None)),
-        True, (PolicyTopic.DOCUMENTATION,), ("submit_required_documentation",)),
-    S.TIMELY_FILING: ScenarioSpec(S.TIMELY_FILING, 1.0, (C.TIMELY_FILING,),
-        ((GroupCode.CO, "29", None),), False, (PolicyTopic.TIMELY_FILING, PolicyTopic.APPEALS),
-        ("appeal_with_proof_of_timely_filing_or_adjust_off",)),
-    S.DX_PX_MISMATCH: ScenarioSpec(S.DX_PX_MISMATCH, 1.0, (C.DIAGNOSIS_PROCEDURE_MISMATCH,),
-        ((GroupCode.CO, "11", None),), True, (PolicyTopic.BILLING_CODING,),
-        ("correct_diagnosis_coding_and_submit_corrected_claim",)),
-    S.MEDICAL_NECESSITY: ScenarioSpec(S.MEDICAL_NECESSITY, 1.0, (C.MEDICAL_NECESSITY,),
-        ((GroupCode.CO, "50", None), (GroupCode.CO, "50", "N115")), True,
+        True,
+        (PolicyTopic.DOCUMENTATION,),
+        ("submit_required_documentation",),
+    ),
+    S.TIMELY_FILING: ScenarioSpec(
+        S.TIMELY_FILING,
+        1.0,
+        (C.TIMELY_FILING,),
+        ((GroupCode.CO, "29", None),),
+        False,
+        (PolicyTopic.TIMELY_FILING, PolicyTopic.APPEALS),
+        ("appeal_with_proof_of_timely_filing_or_adjust_off",),
+    ),
+    S.DX_PX_MISMATCH: ScenarioSpec(
+        S.DX_PX_MISMATCH,
+        1.0,
+        (C.DIAGNOSIS_PROCEDURE_MISMATCH,),
+        ((GroupCode.CO, "11", None),),
+        True,
+        (PolicyTopic.BILLING_CODING,),
+        ("correct_diagnosis_coding_and_submit_corrected_claim",),
+    ),
+    S.MEDICAL_NECESSITY: ScenarioSpec(
+        S.MEDICAL_NECESSITY,
+        1.0,
+        (C.MEDICAL_NECESSITY,),
+        ((GroupCode.CO, "50", None), (GroupCode.CO, "50", "N115")),
+        True,
         (PolicyTopic.MEDICAL_NECESSITY, PolicyTopic.APPEALS),
-        ("submit_medical_necessity_appeal_with_clinical_records",), human_review_required=True),
-    S.COVERAGE_EXCLUSION: ScenarioSpec(S.COVERAGE_EXCLUSION, 0.9, (C.COVERAGE_EXCLUSION,),
-        ((GroupCode.CO, "96", "N130"), (GroupCode.CO, "204", None)), True,
-        (PolicyTopic.COVERAGE_EXCLUSIONS,), ("bill_patient_if_waiver_on_file_or_adjust_off",)),
-    S.COORDINATION_OF_BENEFITS: ScenarioSpec(S.COORDINATION_OF_BENEFITS, 0.9, (C.COORDINATION_OF_BENEFITS,),
-        ((GroupCode.OA, "22", "MA04"), (GroupCode.OA, "22", None)), False,
-        (PolicyTopic.COORDINATION_OF_BENEFITS,), ("bill_primary_payer_then_secondary_with_primary_eob",)),
-    S.MULTIPLE_DENIAL_REASONS: ScenarioSpec(S.MULTIPLE_DENIAL_REASONS, 0.8, (), (), False, (),
-        (), human_review_required=True),
-    S.CONFLICTING_OR_INSUFFICIENT: ScenarioSpec(S.CONFLICTING_OR_INSUFFICIENT, 0.9, (), (), False,
-        (), ("escalate_for_manual_review",), human_review_required=True),
+        ("submit_medical_necessity_appeal_with_clinical_records",),
+        human_review_required=True,
+    ),
+    S.COVERAGE_EXCLUSION: ScenarioSpec(
+        S.COVERAGE_EXCLUSION,
+        0.9,
+        (C.COVERAGE_EXCLUSION,),
+        ((GroupCode.CO, "96", "N130"), (GroupCode.CO, "204", None)),
+        True,
+        (PolicyTopic.COVERAGE_EXCLUSIONS,),
+        ("bill_patient_if_waiver_on_file_or_adjust_off",),
+    ),
+    S.COORDINATION_OF_BENEFITS: ScenarioSpec(
+        S.COORDINATION_OF_BENEFITS,
+        0.9,
+        (C.COORDINATION_OF_BENEFITS,),
+        ((GroupCode.OA, "22", "MA04"), (GroupCode.OA, "22", None)),
+        False,
+        (PolicyTopic.COORDINATION_OF_BENEFITS,),
+        ("bill_primary_payer_then_secondary_with_primary_eob",),
+    ),
+    S.MULTIPLE_DENIAL_REASONS: ScenarioSpec(
+        S.MULTIPLE_DENIAL_REASONS, 0.8, (), (), False, (), (), human_review_required=True
+    ),
+    S.CONFLICTING_OR_INSUFFICIENT: ScenarioSpec(
+        S.CONFLICTING_OR_INSUFFICIENT,
+        0.9,
+        (),
+        (),
+        False,
+        (),
+        ("escalate_for_manual_review",),
+        human_review_required=True,
+    ),
 }
 
 # Pairs combined in MULTIPLE_DENIAL_REASONS (first is line-level on line 1, second applied too).

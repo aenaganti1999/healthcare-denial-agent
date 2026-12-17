@@ -16,7 +16,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 from denial_agent.config import PROJECT_ROOT, DatabaseSettings, DbRole
 
@@ -45,8 +50,9 @@ def expected_schema_revision(migrations_dir: Path = MIGRATIONS_DIR) -> str | Non
     """Alembic head revision from the migration scripts (None if scripts are unavailable)."""
     if not (migrations_dir / "env.py").is_file():
         return None
-    from alembic.config import Config
-    from alembic.script import ScriptDirectory
+    # Deferred: alembic is only needed for readiness checks, not on every import.
+    from alembic.config import Config  # noqa: PLC0415
+    from alembic.script import ScriptDirectory  # noqa: PLC0415
 
     config = Config()
     config.set_main_option("script_location", str(migrations_dir))
@@ -117,7 +123,7 @@ class Database:
                 revision = (
                     await conn.execute(text("SELECT version_num FROM public.alembic_version"))
                 ).scalar_one_or_none()
-        except Exception as exc:  # noqa: BLE001 - health must never raise
+        except Exception as exc:  # health must never raise
             return DatabaseHealth(reachable=False, errors=[f"{type(exc).__name__}"])
         if revision is None:
             errors.append("database schema is not migrated")

@@ -248,8 +248,9 @@ class EligibilityRecord(Base):
             ["tenant_id", "coverage_id"],
             [f"{CORE}.patient_coverage.tenant_id", f"{CORE}.patient_coverage.id"],
         ),
-        Index("ix_eligibility_records_coverage_id_checked_for_date", "coverage_id",
-              "checked_for_date"),
+        Index(
+            "ix_eligibility_records_coverage_id_checked_for_date", "coverage_id", "checked_for_date"
+        ),
         {"schema": CORE},
     )
 

@@ -39,7 +39,7 @@ def _json_default(value: Any) -> Any:
     raise TypeError(f"cannot serialise {type(value).__name__}")
 
 
-def _coerce(column_type: Any, value: Any) -> Any:
+def _coerce(column_type: Any, value: Any) -> Any:  # noqa: PLR0911 - one return per column type
     if value is None:
         return None
     if isinstance(column_type, PG_UUID):

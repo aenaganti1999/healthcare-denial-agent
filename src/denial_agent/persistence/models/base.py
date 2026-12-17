@@ -54,7 +54,7 @@ class Base(DeclarativeBase):
 
 
 def uuid_pk() -> Mapped[uuid.UUID]:
-    """UUID primary key. Generators supply deterministic UUIDs; the DB default covers ad-hoc rows."""
+    """UUID primary key. Generators set deterministic UUIDs; the DB default covers ad hoc rows."""
     return mapped_column(
         PG_UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
     )
@@ -65,8 +65,9 @@ def created_at_col() -> Mapped[datetime]:
 
 
 def enum_check(column: str, enum_cls: type[StrEnum], *, nullable: bool = False) -> CheckConstraint:
-    return in_check(column, [member.value for member in enum_cls], name=f"{column}_valid",
-                    nullable=nullable)
+    return in_check(
+        column, [member.value for member in enum_cls], name=f"{column}_valid", nullable=nullable
+    )
 
 
 def in_check(

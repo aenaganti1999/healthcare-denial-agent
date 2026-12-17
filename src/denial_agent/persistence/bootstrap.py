@@ -44,9 +44,7 @@ def ensure_login_roles(settings: DatabaseSettings) -> None:
             user, password = settings.credentials(role)
             if password is None:
                 raise ValueError(f"password for database role '{role}' is not configured")
-            exists = conn.execute(
-                "SELECT 1 FROM pg_roles WHERE rolname = %s", (user,)
-            ).fetchone()
+            exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (user,)).fetchone()
             verb = sql.SQL("ALTER ROLE") if exists else sql.SQL("CREATE ROLE")
             conn.execute(
                 sql.SQL(
@@ -98,8 +96,9 @@ def drop_database(settings: DatabaseSettings, name: str) -> None:
         conn.execute(sql.SQL("DROP DATABASE IF EXISTS {}").format(sql.Identifier(name)))
 
 
-def bootstrap(settings: DatabaseSettings, *, database: str | None = None,
-              recreate: bool = False) -> str:
+def bootstrap(
+    settings: DatabaseSettings, *, database: str | None = None, recreate: bool = False
+) -> str:
     name = database or settings.name
     ensure_login_roles(settings)
     ensure_database(settings, name, recreate=recreate)
@@ -110,8 +109,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--env", choices=["development", "test", "production"], default=None)
     parser.add_argument("--database", help="override database name")
-    parser.add_argument("--recreate", action="store_true",
-                        help="drop and recreate (only allowed for *_test databases)")
+    parser.add_argument(
+        "--recreate",
+        action="store_true",
+        help="drop and recreate (only allowed for *_test databases)",
+    )
     args = parser.parse_args(argv)
     settings = load_settings(args.env)
     configure_logging(settings.logging.level, json_output=settings.logging.json_output)

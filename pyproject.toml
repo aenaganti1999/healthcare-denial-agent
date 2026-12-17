@@ -70,6 +70,8 @@ ignore = [
 # DDL in migrations is composed from constant schema/role names, never user input.
 "migrations/**" = ["E501", "PLR0915", "S608"]
 "src/denial_agent/synthetic/catalog.py" = ["E501"]
+# `__table_args__ = {...}` is SQLAlchemy's declarative idiom, read once at class creation.
+"src/denial_agent/persistence/models/**" = ["RUF012"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -89,6 +91,7 @@ ignore_missing_imports = true
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]  # tests run against the source tree; no editable install required
 addopts = "-ra --strict-markers"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
