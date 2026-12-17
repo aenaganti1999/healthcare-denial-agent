@@ -1,0 +1,44 @@
+# Base configuration shared by all environments.
+# Overlaid by config/<DENIAL_AGENT_ENV>.yaml, then by environment variables
+# (DENIAL_AGENT__SECTION__KEY). Secrets must come from the environment, never from YAML.
+app:
+  name: denial-agent
+  environment: development
+  debug: false
+
+logging:
+  level: INFO
+  json: true
+
+api:
+  cors_origins: []
+  max_request_bytes: 1048576
+  default_page_size: 50
+  max_page_size: 200
+
+database:
+  host: localhost
+  port: 5433
+  name: denial_agent
+  admin_user: da_admin
+  app_user: da_app
+  agent_ro_user: da_agent_ro
+  eval_user: da_eval
+  pool_size: 5
+  max_overflow: 5
+  pool_timeout_s: 10
+  pool_recycle_s: 1800
+  connect_timeout_s: 5
+  statement_timeout_ms: 15000
+
+auth:
+  jwt_algorithm: HS256
+  jwt_issuer: denial-agent-local
+  jwt_audience: denial-agent-api
+  access_token_ttl_s: 3600
+  dev_tokens_enabled: false
+
+synthetic:
+  output_dir: data/synthetic
+  policies_dir: data/policies/generated
+  default_seed: 42

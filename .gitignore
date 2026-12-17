@@ -1,19 +1,38 @@
-cat >> .gitignore <<'EOF'
-
+# OS / editor
 .DS_Store
+.idea/
+.vscode/
+
+# Secrets
 .env
 .env.*
 !.env.example
-__pycache__/
-*.pyc
-.venv/
-venv/
 *.pem
 *.key
 credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Generated data (reproducible from seed; never commit)
+data/synthetic/*
+!data/synthetic/.gitkeep
+data/policies/generated/
+data/object_store/
 data/raw/
 data/private/
+
+# Logs
 logs/
 *.log
-.pytest_cache/
-EOF

@@ -1,0 +1,100 @@
+[project]
+name = "denial-agent"
+version = "0.1.0"
+description = "Healthcare claims denial investigation system (synthetic data only)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Proprietary - portfolio project" }
+authors = [{ name = "Anvitha Enaganti" }]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.14",
+    "structlog>=24.4",
+    "pyyaml>=6.0.2",
+    "pyjwt>=2.10",
+]
+
+[project.optional-dependencies]
+# Synthetic data + policy document generation. Not needed by the API runtime image.
+synthetic = [
+    "faker>=33.0",
+    "fpdf2>=2.8.2",
+    "pillow>=11.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "httpx>=0.28",
+    "pre-commit>=4.0",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/denial_agent"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["migrations/versions/*.py.tmpl"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "N", "S", "SIM", "RUF", "ASYNC", "PTH", "DTZ", "T20", "PL",
+]
+ignore = [
+    "PLR0913",  # many args are normal for builders / repositories
+    "PLR2004",  # magic values in domain rules are documented constants
+    "S311",     # random is used for synthetic data, not crypto
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR0915", "PLC0415"]
+# DDL in migrations is composed from constant schema/role names, never user input.
+"migrations/**" = ["E501", "PLR0915", "S608"]
+"src/denial_agent/synthetic/catalog.py" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["faker.*", "fpdf.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = [
+    "unit: fast tests, no external services",
+    "integration: requires the PostgreSQL test database",
+]
+filterwarnings = ["error::DeprecationWarning:denial_agent.*"]

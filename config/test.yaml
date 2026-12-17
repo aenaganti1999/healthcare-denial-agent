@@ -1,0 +1,15 @@
+app:
+  environment: test
+
+logging:
+  level: WARNING
+  json: true
+
+database:
+  # Dedicated, disposable database. Test fixtures refuse to drop any database not ending in "_test".
+  name: denial_agent_test
+  pool_size: 3
+  max_overflow: 2
+
+auth:
+  dev_tokens_enabled: true

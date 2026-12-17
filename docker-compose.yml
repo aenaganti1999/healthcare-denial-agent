@@ -1,0 +1,68 @@
+# Local infrastructure. Default: PostgreSQL + pgvector only (`make db-up`).
+# Profile "app" adds the containerised migration job and FastAPI backend (`make up-app`).
+# Redis / MinIO / Jaeger are deferred to later phases (ADR-003).
+name: denial-agent
+
+x-app-env: &app-env
+  DENIAL_AGENT_ENV: ${DENIAL_AGENT_ENV:-development}
+  DENIAL_AGENT__DATABASE__HOST: postgres
+  DENIAL_AGENT__DATABASE__PORT: "5432"
+  DENIAL_AGENT__DATABASE__NAME: ${DENIAL_AGENT__DATABASE__NAME:-denial_agent}
+  DENIAL_AGENT__DATABASE__ADMIN_USER: ${DENIAL_AGENT__DATABASE__ADMIN_USER:-da_admin}
+  DENIAL_AGENT__DATABASE__ADMIN_PASSWORD: ${DENIAL_AGENT__DATABASE__ADMIN_PASSWORD:?set in .env}
+  DENIAL_AGENT__DATABASE__APP_PASSWORD: ${DENIAL_AGENT__DATABASE__APP_PASSWORD:?set in .env}
+  DENIAL_AGENT__DATABASE__AGENT_RO_PASSWORD: ${DENIAL_AGENT__DATABASE__AGENT_RO_PASSWORD:?set in .env}
+  DENIAL_AGENT__DATABASE__EVAL_PASSWORD: ${DENIAL_AGENT__DATABASE__EVAL_PASSWORD:?set in .env}
+  DENIAL_AGENT__AUTH__JWT_SECRET: ${DENIAL_AGENT__AUTH__JWT_SECRET:?set in .env}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16  # multi-arch (linux/arm64 on Apple Silicon)
+    environment:
+      POSTGRES_USER: ${DENIAL_AGENT__DATABASE__ADMIN_USER:-da_admin}
+      POSTGRES_PASSWORD: ${DENIAL_AGENT__DATABASE__ADMIN_PASSWORD:?set in .env}
+      POSTGRES_DB: postgres
+    # Tuned for an 8 GB laptop.
+    command: >
+      postgres -c shared_buffers=128MB -c max_connections=60 -c work_mem=8MB
+      -c log_min_duration_statement=1000
+    ports:
+      - "127.0.0.1:5433:5432"  # loopback only; avoids clashing with a native Postgres on 5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  migrate:
+    profiles: ["app"]
+    build: .
+    environment: *app-env
+    command: ["sh", "-c", "python -m denial_agent.persistence.bootstrap && alembic upgrade head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    profiles: ["app"]
+    build: .
+    environment: *app-env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  pgdata:

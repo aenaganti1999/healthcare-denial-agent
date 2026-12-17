@@ -1,0 +1,11 @@
+app:
+  environment: production
+  debug: false
+
+logging:
+  level: INFO
+  json: true
+
+auth:
+  # Enforced by Settings validation: production refuses dev tokens and the dev JWT secret.
+  dev_tokens_enabled: false

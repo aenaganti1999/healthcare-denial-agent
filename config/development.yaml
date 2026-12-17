@@ -1,0 +1,14 @@
+app:
+  environment: development
+  debug: true
+
+logging:
+  level: DEBUG
+  json: false
+
+api:
+  cors_origins: ["http://localhost:8501"]
+
+auth:
+  # Local development only: allows `make token` to mint HS256 tokens for seeded users.
+  dev_tokens_enabled: true
